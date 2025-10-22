@@ -1,0 +1,152 @@
+{% extends 'email_app/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0"><i class="fas fa-file-excel me-2"></i>Bulk Email from Excel</h3>
+                <p class="mb-0 opacity-85">Upload an Excel file with email addresses and messages</p>
+            </div>
+            <div class="card-body">
+                <!--{% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %} -->
+
+                <form method="post" enctype="multipart/form-data" id="bulkEmailForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Excel File <span class="text-danger">*</span></label>
+                        {{ form.excel_file }}
+                        <div class="form-text">
+                            <strong>Required columns:</strong> <span class="text-success">email</span>, <span class="text-success">message</span><br>
+                            <strong>Optional columns:</strong> name, subject<br>
+                            <strong>Supported formats:</strong> .xlsx, .xls
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Default Subject <span class="text-danger">*</span></label>
+                        {{ form.default_subject }}
+                    </div>
+                    
+                    <div class="mb-4 form-check form-switch">
+                        {{ form.use_custom_subject }}
+                        <label class="form-check-label fw-bold">Use custom subject from Excel file (if available)</label>
+                    </div>
+
+                    <!-- Progress bar (hidden until processing starts) -->
+                    <div class="progress mb-3" style="height: 25px; display: none;" id="progressContainer">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+                             role="progressbar" 
+                             style="width: 0%;" 
+                             id="progressBar">0%</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'send_email' %}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Single Email
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="submitButton">
+                            <i class="fas fa-paper-plane me-1"></i>Process Bulk Emails
+                        </button>
+                    </div>
+                    <hr>
+                    <div class="mb-4">
+                        <p>Download The Excel template to ensure you have the correct format:</p>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>email</th>
+                                        <th>message</th>
+                                        <th>name</th>
+                                        <th>subject</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>watson@example.com</td>
+                                        <td>Hello {name}, welcome message</td>
+                                        <td>watson</td>
+                                        <td>Welcome Email</td>
+                                    </tr>
+                                    <tr>
+                                        <td>test@company.com</td>
+                                        <td>This is a test message</td>
+                                        <td>(Optional)</td>
+                                        <td>(Optional)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>        
+                        <a href="{% url 'download_template' %}" class="btn btn-success mt-2">
+                            <i class="fas fa-file-excel me-1"></i>Download Excel Template
+                        </a>
+                    </div>
+                    
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('bulkEmailForm');
+    const fileInput = document.getElementById('{{ form.excel_file.id_for_label }}');
+    const subjectInput = document.getElementById('{{ form.default_subject.id_for_label }}');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+    const submitButton = document.getElementById('submitButton');
+
+    form.addEventListener('submit', async function(e) {
+        // Basic validation
+        if (fileInput.files.length === 0) {
+            e.preventDefault();
+            alert('Please select an Excel file to upload.');
+            return false;
+        }
+
+        if (!subjectInput.value.trim()) {
+            e.preventDefault();
+            alert('Please enter a default subject for your emails.');
+            return false;
+        }
+
+        // Show loading state
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Processing...';
+
+        // Show progress bar
+        progressContainer.style.display = 'block';
+        
+        // Simulate progress (this would be replaced with actual progress tracking)
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += 5;
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = progress + '%';
+            
+            if (progress >= 100) {
+                clearInterval(progressInterval);
+            }
+        }, 500);
+
+        // Let the form submit normally - the validation passed
+        // The progress will continue until the page reloads after form submission
+    });
+});
+</script>
+{% endblock %}

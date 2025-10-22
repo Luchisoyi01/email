@@ -1,0 +1,421 @@
+{% extends 'email_app/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Individual Email Logs -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Recent Email Logs</h4>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#allEmailsModal">
+                    View All
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs|slice:":3" %}
+                            <tr>
+                                <td class="text-truncate" style="max-width: 120px;" title="{{ log.recipient }}">
+                                    {{ log.recipient }}
+                                </td>
+                                <td class="text-truncate" style="max-width: 150px;" title="{{ log.subject }}">
+                                    {{ log.subject }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if log.status == 'sent' %}success{% else %}danger{% endif %}">
+                                        {{ log.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-3 text-muted">
+                                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                                    <p>No emails sent yet.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <small class="text-muted">Showing latest 3 of {{ logs.count }} emails</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Email Logs -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Recent Bulk Jobs</h4>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#allBulkJobsModal">
+                    View All
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Success</th>
+                                <th>Failed</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bulk_job in bulk_jobs|slice:":3" %}
+                            <tr>
+                                <td class="text-truncate" style="max-width: 120px;" title="{{ bulk_job.subject }}">
+                                    {{ bulk_job.subject }}
+                                </td>
+                                <td>
+                                    <span class="text-success fw-bold">{{ bulk_job.successful_emails }}</span>
+                                </td>
+                                <td>
+                                    <span class="text-danger fw-bold">{{ bulk_job.failed_emails }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if bulk_job.status == 'completed' %}success{% elif bulk_job.status == 'processing' %}warning{% else %}danger{% endif %}">
+                                        {{ bulk_job.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">
+                                    <i class="fas fa-users fa-2x mb-2"></i>
+                                    <p>No bulk jobs yet.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <small class="text-muted">Showing latest 3 of {{ bulk_jobs.count }} bulk jobs</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-uppercase">Total Emails</h6>
+                        <h3>{{ logs.count }}</h3>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-envelope fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-uppercase">Successful</h6>
+                        <h3>{{ successful_emails }}</h3>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-uppercase">Failed</h6>
+                        <h3>{{ failed_emails }}</h3>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-times-circle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-uppercase">Bulk Jobs</h6>
+                        <h3>{{ bulk_jobs.count }}</h3>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-users fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="{% url 'send_email' %}" class="btn btn-primary me-md-2">
+                        <i class="fas fa-paper-plane me-1"></i>Send Single Email
+                    </a>
+                    <a href="{% url 'bulk_email' %}" class="btn btn-success me-md-2">
+                        <i class="fas fa-users me-1"></i>Send Bulk Emails
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="exportLogs()">
+                        <i class="fas fa-download me-1"></i>Export Logs
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- All Emails Modal -->
+<div class="modal fade" id="allEmailsModal" tabindex="-1" aria-labelledby="allEmailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="allEmailsModalLabel">All Email Logs ({{ logs.count }})</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="input-group" style="max-width: 300px;">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" id="emailSearch" class="form-control" placeholder="Search emails...">
+                    </div>
+                    <div>
+                        <select id="emailStatusFilter" class="form-select">
+                            <option value="all">All Statuses</option>
+                            <option value="sent">Sent</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-hover" id="allEmailsTable">
+                        <thead class="sticky-top bg-light">
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Sent At</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.recipient }}</td>
+                                <td>{{ log.subject }}</td>
+                                <td class="text-truncate" style="max-width: 200px;" title="{{ log.message }}">
+                                    {{ log.message }}
+                                </td>
+                                <td>{{ log.sent_at }}</td>
+                                <td>
+                                    <span class="badge bg-{% if log.status == 'sent' %}success{% else %}danger{% endif %}">
+                                        {{ log.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                                    <p>No emails sent yet.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="exportEmails()">
+                    <i class="fas fa-download me-1"></i>Export
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- All Bulk Jobs Modal -->
+<div class="modal fade" id="allBulkJobsModal" tabindex="-1" aria-labelledby="allBulkJobsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="allBulkJobsModalLabel">All Bulk Email Jobs ({{ bulk_jobs.count }})</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group mb-3" style="max-width: 300px;">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" id="bulkJobSearch" class="form-control" placeholder="Search bulk jobs...">
+                </div>
+                
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-hover" id="allBulkJobsTable">
+                        <thead class="sticky-top bg-light">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Total Emails</th>
+                                <th>Successful</th>
+                                <th>Failed</th>
+                                <th>Created At</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bulk_job in bulk_jobs %}
+                            <tr>
+                                <td>{{ bulk_job.subject }}</td>
+                                <td>{{ bulk_job.total_emails }}</td>
+                                <td class="text-success fw-bold">{{ bulk_job.successful_emails }}</td>
+                                <td class="text-danger fw-bold">{{ bulk_job.failed_emails }}</td>
+                                <td>{{ bulk_job.created_at }}</td>
+                                <td>
+                                    <span class="badge bg-{% if bulk_job.status == 'completed' %}success{% elif bulk_job.status == 'processing' %}warning{% else %}danger{% endif %}">
+                                        {{ bulk_job.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="fas fa-users fa-3x mb-3"></i>
+                                    <p>No bulk jobs yet.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="exportBulkJobs()">
+                    <i class="fas fa-download me-1"></i>Export
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Search functionality for emails modal
+    document.getElementById('emailSearch').addEventListener('keyup', function() {
+        const searchText = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#allEmailsTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchText) ? '' : 'none';
+        });
+    });
+    
+    // Filter functionality for email status
+    document.getElementById('emailStatusFilter').addEventListener('change', function() {
+        const status = this.value;
+        const rows = document.querySelectorAll('#allEmailsTable tbody tr');
+        
+        rows.forEach(row => {
+            if (status === 'all') {
+                row.style.display = '';
+            } else {
+                const rowStatus = row.querySelector('td:last-child').textContent.toLowerCase().trim();
+                row.style.display = rowStatus === status ? '' : 'none';
+            }
+        });
+    });
+    
+    // Search functionality for bulk jobs modal
+    document.getElementById('bulkJobSearch').addEventListener('keyup', function() {
+        const searchText = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#allBulkJobsTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchText) ? '' : 'none';
+        });
+    });
+    
+    // Export functions (placeholder)
+    function exportEmails() {
+        alert('Email export functionality would be implemented here.');
+    }
+    
+    function exportBulkJobs() {
+        alert('Bulk jobs export functionality would be implemented here.');
+    }
+    
+    function exportLogs() {
+        alert('Full logs export functionality would be implemented here.');
+    }
+    
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+        tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+
+<style>
+    .modal-content {
+        border-radius: 0.5rem;
+        border: none;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    
+    .modal-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .table th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 10;
+    }
+    
+    .modal-body {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
